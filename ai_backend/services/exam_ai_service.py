@@ -32,7 +32,7 @@ def generate_exam(
     )
 
     prompt = f"""
-You are EduPath AI.
+You are Modsty AI.
 
 Generate an examination using ONLY the learning materials.
 

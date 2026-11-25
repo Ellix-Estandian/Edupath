@@ -183,7 +183,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                     ),
                                     const SizedBox(height: 4),
                                     const Text(
-                                      'Set up your EduPath workspace in a minute.',
+                                      'Set up your Modsty workspace in a minute.',
                                       style: TextStyle(
                                           color: AppColors.textSecondary),
                                     ),

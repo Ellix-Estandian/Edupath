@@ -60,7 +60,7 @@ def ask_rag(question: str, course_id: str):
     )
 
     prompt = f"""
-You are EduPath AI.
+You are Modsty AI.
 
 Answer ONLY using the learning materials below.
 

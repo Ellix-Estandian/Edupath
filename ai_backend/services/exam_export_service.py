@@ -2,7 +2,7 @@ from docx import Document
 from docx.shared import Pt
 
 
-def export_exam_to_docx(exam: str, output_file: str, title_text: str = "EduPath AI Generated Examination"):
+def export_exam_to_docx(exam: str, output_file: str, title_text: str = "Modsty AI Generated Examination"):
     document = Document()
 
     title = document.add_heading(

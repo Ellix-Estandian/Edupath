@@ -2,7 +2,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import SimpleDocTemplate, Paragraph
 
 
-def export_exam_to_pdf(exam: str, output_file: str, title_text: str = "EduPath AI Generated Examination"):
+def export_exam_to_pdf(exam: str, output_file: str, title_text: str = "Modsty AI Generated Examination"):
     doc = SimpleDocTemplate(output_file)
     styles = getSampleStyleSheet()
 

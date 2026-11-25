@@ -26,7 +26,7 @@ def generate_quiz(
     )
 
     prompt = f"""
-You are EduPath AI.
+You are Modsty AI.
 
 Using ONLY the learning materials below, generate exactly {num_questions} multiple-choice questions.
 

@@ -1,4 +1,4 @@
-# edupath
+# Modsty
 
 A new Flutter project.
 

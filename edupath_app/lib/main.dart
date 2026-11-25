@@ -54,5 +54,5 @@ Future<void> main() async {
     anonKey: supabaseAnonKey.trim(),
   );
 
-  runApp(const EduPathApp());
+  runApp(const ModstyApp());
 }

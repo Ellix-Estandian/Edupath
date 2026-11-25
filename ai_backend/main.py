@@ -33,7 +33,7 @@ class SaveQuizRequest(BaseModel):
     available_from: str
     available_until: str
 
-app = FastAPI(title="EduPath AI Backend")
+app = FastAPI(title="Modsty AI Backend")
 
 
 @app.get("/generate-learning-objective")
@@ -61,7 +61,7 @@ def startup():
 @app.get("/")
 def root():
     return {
-        "message": "EduPath AI Backend is running"
+        "message": "Modsty AI Backend is running"
     }
 
 
@@ -277,7 +277,7 @@ def download_exam(
     export_exam_to_docx(
         exam,
         output,
-        title or "EduPath AI Generated Examination",
+        title or "Modsty AI Generated Examination",
     )
 
     return FileResponse(
@@ -312,7 +312,7 @@ def download_exam_pdf(
     export_exam_to_pdf(
         exam,
         output,
-        title or "EduPath AI Generated Examination",
+        title or "Modsty AI Generated Examination",
     )
 
     return FileResponse(

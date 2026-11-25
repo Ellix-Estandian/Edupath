@@ -9,7 +9,7 @@ void main() {
       const MaterialApp(home: LoginPage()),
     );
 
-    expect(find.text('EduPath'), findsOneWidget);
+    expect(find.text('Modsty'), findsOneWidget);
     expect(find.text('Welcome Back 👋'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
   });
