@@ -52,13 +52,17 @@ class _AIExamPageState extends State<AIExamPage> {
   Future<void> generateExam() async {
     if (_partPayload().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add at least one exam part with one or more questions.')),
+        const SnackBar(
+            content:
+                Text('Add at least one exam part with one or more questions.')),
       );
       return;
     }
     if (parts.any((part) => part.objectiveController.text.trim().isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add a learning objective for every exam part before generating.')),
+        const SnackBar(
+            content: Text(
+                'Add a learning objective for every exam part before generating.')),
       );
       return;
     }
@@ -71,49 +75,41 @@ class _AIExamPageState extends State<AIExamPage> {
         parts: _partPayload(),
       );
 
-    // Normalize/extract exam text. Service may return String or Map/List.
-    String normalized = '';
-    if (result is String) {
-      // If it's JSON string, pretty-print it to be readable
+      // Pretty-print JSON strings so generated exams stay readable.
+      String normalized = result;
       try {
         final decoded = jsonDecode(result);
         normalized = const JsonEncoder.withIndent('  ').convert(decoded);
-      } catch (_) {
-        normalized = result;
-      }
-    } else if (result is Map || result is List) {
-      normalized = const JsonEncoder.withIndent('  ').convert(result);
-    } else if (result != null) {
-      normalized = result.toString();
-    }
+      } catch (_) {}
 
-    if (!mounted) return;
-    final reviewed = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => ExamReviewPage(exam: normalized)),
-    );
-    if (reviewed == null || reviewed.isEmpty || !mounted) return;
-    setState(() => exam = reviewed);
-    final setup = await Navigator.push<AssessmentSetup>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => AssessmentSetupPage(
-          assessmentLabel: 'Exam',
-          initialTitle: widget.course.title,
+      if (!mounted) return;
+      final reviewed = await Navigator.push<String>(
+        context,
+        MaterialPageRoute(builder: (_) => ExamReviewPage(exam: normalized)),
+      );
+      if (reviewed == null || reviewed.isEmpty || !mounted) return;
+      setState(() => exam = reviewed);
+      final setup = await Navigator.push<AssessmentSetup>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => AssessmentSetupPage(
+            assessmentLabel: 'Exam',
+            initialTitle: widget.course.title,
+          ),
         ),
-      ),
-    );
-    if (setup != null && mounted) {
-      setState(() => assessmentSetup = setup);
-    }
+      );
+      if (setup != null && mounted) {
+        setState(() => assessmentSetup = setup);
+      }
     } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(e.toString())),
-    );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
     }
 
     if (mounted) {
-    setState(() => loading = false);
+      setState(() => loading = false);
     }
   }
 
@@ -255,7 +251,8 @@ class _AIExamPageState extends State<AIExamPage> {
                     ...List.generate(parts.length, _buildPartCard),
                     OutlinedButton.icon(
                       onPressed: () => setState(
-                        () => parts.add(_ExamPart(type: 'Multiple Choice', count: 5)),
+                        () => parts
+                            .add(_ExamPart(type: 'Multiple Choice', count: 5)),
                       ),
                       icon: const Icon(Icons.add_rounded),
                       label: const Text('Add exam part'),
@@ -288,7 +285,10 @@ class _AIExamPageState extends State<AIExamPage> {
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary.withOpacity(0.08),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .primary
+                          .withOpacity(0.08),
                       borderRadius: BorderRadius.circular(AppRadius.large),
                     ),
                     child: Text(
@@ -318,34 +318,39 @@ class _AIExamPageState extends State<AIExamPage> {
               ],
               const SizedBox(height: 18),
               if (exam.isNotEmpty)
-               Container(
-                 width: double.infinity,
-                 padding: const EdgeInsets.all(18),
-                 decoration: BoxDecoration(
-                   color: Theme.of(context).colorScheme.surface,
-                   borderRadius: BorderRadius.circular(AppRadius.large),
-                   border: Border.all(color: Theme.of(context).dividerColor),
-                 ),
-                 child: SelectableText(
-                   exam,
-                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontFamily: 'monospace', height: 1.6),
-                 ),
-               )
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.large),
+                    border: Border.all(color: Theme.of(context).dividerColor),
+                  ),
+                  child: SelectableText(
+                    exam,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(fontFamily: 'monospace', height: 1.6),
+                  ),
+                )
               else
-               Container(
-                 width: double.infinity,
-                 padding: const EdgeInsets.all(18),
-                 decoration: BoxDecoration(
-                   color: Theme.of(context).colorScheme.primary.withOpacity(0.08),
-                   borderRadius: BorderRadius.circular(AppRadius.large),
-                 ),
-                 child: Column(
-                   crossAxisAlignment: CrossAxisAlignment.start,
-                   children: [
-                     Icon(Icons.lightbulb_rounded, color: Theme.of(context).colorScheme.primary),
-                     const SizedBox(height: 8),
-                     Text(
-                       'Your generated exam will appear here.',
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color:
+                        Theme.of(context).colorScheme.primary.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(AppRadius.large),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.lightbulb_rounded,
+                          color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Your generated exam will appear here.',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
@@ -383,7 +388,8 @@ class _AIExamPageState extends State<AIExamPage> {
             Row(
               children: [
                 Expanded(
-                  child: Text('Part ${index + 1}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text('Part ${index + 1}',
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
                 if (parts.length > 1)
                   IconButton(
@@ -409,26 +415,31 @@ class _AIExamPageState extends State<AIExamPage> {
                 'Problem Solving',
                 'Case Analysis',
               ]
-                  .map((type) => DropdownMenuItem(value: type, child: Text(type)))
+                  .map((type) =>
+                      DropdownMenuItem(value: type, child: Text(type)))
                   .toList(),
               onChanged: (value) => setState(() => part.type = value!),
             ),
             const SizedBox(height: 10),
             TextFormField(
               initialValue: part.count.toString(),
-              decoration: const InputDecoration(labelText: 'Number of questions'),
+              decoration:
+                  const InputDecoration(labelText: 'Number of questions'),
               keyboardType: TextInputType.number,
               onChanged: (value) => part.count = int.tryParse(value) ?? 0,
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               value: part.materialId,
-              decoration: const InputDecoration(labelText: 'Connected lesson / material'),
+              decoration: const InputDecoration(
+                  labelText: 'Connected lesson / material'),
               items: [
-                const DropdownMenuItem(value: null, child: Text('Any course material')),
+                const DropdownMenuItem(
+                    value: null, child: Text('Any course material')),
                 ...materials.map((material) => DropdownMenuItem(
                       value: material.id,
-                      child: Text(material.fileName, overflow: TextOverflow.ellipsis),
+                      child: Text(material.fileName,
+                          overflow: TextOverflow.ellipsis),
                     )),
               ],
               onChanged: loadingMaterials
@@ -444,16 +455,22 @@ class _AIExamPageState extends State<AIExamPage> {
                     maxLines: 2,
                     decoration: const InputDecoration(
                       labelText: 'Learning objective for this part',
-                      hintText: 'e.g. Analyze how inheritance reduces code duplication.',
+                      hintText:
+                          'e.g. Analyze how inheritance reduces code duplication.',
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
                   tooltip: 'Generate AI learning objective',
-                  onPressed: part.generatingObjective ? null : () => _generateObjective(part),
+                  onPressed: part.generatingObjective
+                      ? null
+                      : () => _generateObjective(part),
                   icon: part.generatingObjective
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.auto_awesome_rounded),
                 ),
               ],
@@ -474,7 +491,9 @@ class _AIExamPageState extends State<AIExamPage> {
       );
       if (mounted) part.objectiveController.text = objective;
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) setState(() => part.generatingObjective = false);
     }
@@ -492,10 +511,13 @@ class _AIExamPageState extends State<AIExamPage> {
     final selectedNames = <String>{};
     for (final part in parts) {
       for (final material in materials) {
-        if (material.id == part.materialId) selectedNames.add(material.fileName);
+        if (material.id == part.materialId)
+          selectedNames.add(material.fileName);
       }
     }
-    return selectedNames.isEmpty ? widget.course.title : selectedNames.join(', ');
+    return selectedNames.isEmpty
+        ? widget.course.title
+        : selectedNames.join(', ');
   }
 }
 

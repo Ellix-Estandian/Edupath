@@ -37,6 +37,8 @@ dependencies:
 
   fl_chart: ^0.69.0
 
+  device_info_plus: ^11.5.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

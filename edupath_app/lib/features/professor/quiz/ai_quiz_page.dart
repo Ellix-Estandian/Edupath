@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../../core/services/ai_quiz_service.dart';
-import '../../../core/services/ai_exam_service.dart';
 import '../../../core/services/learning_material_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
@@ -55,7 +54,8 @@ class _AIQuizPageState extends State<AIQuizPage> {
   Future<void> generate() async {
     if (topicController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a quiz topic before generating questions.')),
+        const SnackBar(
+            content: Text('Enter a quiz topic before generating questions.')),
       );
       return;
     }
@@ -127,7 +127,9 @@ class _AIQuizPageState extends State<AIQuizPage> {
   Future<void> saveQuiz() async {
     if (questions.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Generate at least one question before setting up the quiz.')),
+        const SnackBar(
+            content: Text(
+                'Generate at least one question before setting up the quiz.')),
       );
       return;
     }
@@ -477,12 +479,11 @@ class _AIQuizPageState extends State<AIQuizPage> {
     }
     setState(() => generatingObjective = true);
     try {
-      final objective = await AIExamService().generateLearningObjective(
-        courseId: widget.course.id,
-        topic: topicController.text.trim(),
-        materialId: materialId,
-      );
-      if (mounted) objectiveController.text = objective;
+      final topic = topicController.text.trim();
+      if (mounted) {
+        objectiveController.text =
+            'Students will be able to explain key concepts related to $topic and apply their understanding.';
+      }
     } catch (error) {
       if (mounted)
         ScaffoldMessenger.of(context)
