@@ -6,12 +6,14 @@ class AssessmentSetup {
     required this.durationMinutes,
     required this.startsAt,
     required this.endsAt,
+    required this.allowChatbot,
   });
 
   final String title;
   final int durationMinutes;
   final DateTime startsAt;
   final DateTime endsAt;
+  final bool allowChatbot;
 }
 
 class AssessmentSetupPage extends StatefulWidget {
@@ -33,6 +35,7 @@ class _AssessmentSetupPageState extends State<AssessmentSetupPage> {
   final _durationController = TextEditingController(text: '60');
   late DateTime _startsAt;
   late DateTime _endsAt;
+  bool _allowChatbot = false;
 
   @override
   void initState() {
@@ -85,6 +88,7 @@ class _AssessmentSetupPageState extends State<AssessmentSetupPage> {
         durationMinutes: duration,
         startsAt: _startsAt,
         endsAt: _endsAt,
+        allowChatbot: _allowChatbot,
       ),
     );
   }
@@ -121,6 +125,14 @@ class _AssessmentSetupPageState extends State<AssessmentSetupPage> {
                 subtitle: Text(_format(_startsAt)),
                 trailing: const Icon(Icons.edit_calendar_outlined),
                 onTap: () => _pickDateTime(true),
+              ),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.smart_toy_outlined),
+                title: const Text('Allow Modsty chatbot'),
+                subtitle: const Text('Let students use the in-app chatbot during this assessment.'),
+                value: _allowChatbot,
+                onChanged: (value) => setState(() => _allowChatbot = value),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,

@@ -8,6 +8,7 @@ import '../../../core/services/learning_material_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_radius.dart';
 import '../assessment_setup_page.dart';
+import 'quiz_review_page.dart';
 import '../../../models/course.dart';
 import '../../../models/learning_material.dart';
 
@@ -31,7 +32,7 @@ class _AIQuizPageState extends State<AIQuizPage> {
 
   bool loading = false;
   List<dynamic> questions = [];
-  String cognitiveLevel = 'Balanced';
+  String questionType = 'Multiple Choice';
   List<LearningMaterial> materials = [];
   String? materialId;
   bool loadingMaterials = true;
@@ -60,9 +61,10 @@ class _AIQuizPageState extends State<AIQuizPage> {
       final dynamic result = await service.generateQuiz(
         courseId: widget.course.id,
         topic: topicController.text.trim(),
-        cognitiveLevel: cognitiveLevel,
+        questionType: questionType,
         materialId: materialId,
         learningObjective: objectiveController.text.trim(),
+        allowChatbot: false,
       );
 
       // Normalize result to a List of question maps
@@ -121,6 +123,12 @@ class _AIQuizPageState extends State<AIQuizPage> {
   Future<void> saveQuiz() async {
     if (questions.isEmpty) return;
 
+    final reviewedQuestions = await Navigator.push<List<Map<String, dynamic>>>(
+      context,
+      MaterialPageRoute(builder: (_) => QuizReviewPage(questions: questions)),
+    );
+    if (reviewedQuestions == null) return;
+
     final setup = await Navigator.push<AssessmentSetup>(
       context,
       MaterialPageRoute(
@@ -136,10 +144,13 @@ class _AIQuizPageState extends State<AIQuizPage> {
       await service.saveQuiz(
         courseId: widget.course.id,
         title: setup.title,
-        questions: questions,
+        questions: reviewedQuestions,
         durationMinutes: setup.durationMinutes,
         availableFrom: setup.startsAt,
         availableUntil: setup.endsAt,
+        materialId: materialId,
+        learningObjective: objectiveController.text.trim(),
+        allowChatbot: false,
       );
 
       if (!mounted) return;
@@ -162,7 +173,7 @@ class _AIQuizPageState extends State<AIQuizPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AI Quiz Generator'),
+        title: const Text('Generator Quiz'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -195,7 +206,7 @@ class _AIQuizPageState extends State<AIQuizPage> {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'Generate an AI quiz',
+                      'Generate a quiz',
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -250,13 +261,17 @@ class _AIQuizPageState extends State<AIQuizPage> {
                         prefixIcon: Icon(Icons.menu_book_rounded),
                       ),
                       items: [
-                        const DropdownMenuItem(value: null, child: Text('Any course material')),
+                        const DropdownMenuItem(
+                            value: null, child: Text('Any course material')),
                         ...materials.map((material) => DropdownMenuItem(
                               value: material.id,
-                              child: Text(material.fileName, overflow: TextOverflow.ellipsis),
+                              child: Text(material.fileName,
+                                  overflow: TextOverflow.ellipsis),
                             )),
                       ],
-                      onChanged: loadingMaterials ? null : (value) => setState(() => materialId = value),
+                      onChanged: loadingMaterials
+                          ? null
+                          : (value) => setState(() => materialId = value),
                     ),
                     const SizedBox(height: 16),
                     Row(
@@ -275,15 +290,20 @@ class _AIQuizPageState extends State<AIQuizPage> {
                         const SizedBox(width: 8),
                         IconButton.filledTonal(
                           tooltip: 'Generate AI learning objective',
-                          onPressed: generatingObjective ? null : _generateObjective,
+                          onPressed:
+                              generatingObjective ? null : _generateObjective,
                           icon: generatingObjective
-                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2))
                               : const Icon(Icons.auto_awesome_rounded),
                         ),
                       ],
                     ),
                     const SizedBox(height: 16),
-                    _cognitiveLevelField(),
+                    _questionTypeField(),
                     const SizedBox(height: 16),
                     SizedBox(
                       width: double.infinity,
@@ -365,8 +385,6 @@ class _AIQuizPageState extends State<AIQuizPage> {
                         : q.toString();
                     final answerText =
                         (q is Map) ? (q['answer'] ?? q['answers'] ?? '') : '';
-                    final questionLevel =
-                        (q is Map) ? q['cognitive_level']?.toString() : null;
 
                     return Container(
                       padding: const EdgeInsets.all(16),
@@ -386,10 +404,6 @@ class _AIQuizPageState extends State<AIQuizPage> {
                                 .titleMedium
                                 ?.copyWith(fontWeight: FontWeight.bold),
                           ),
-                          if (questionLevel == 'LOS' || questionLevel == 'HOS') ...[
-                            const SizedBox(height: 8),
-                            _cognitiveLevelBadge(questionLevel!),
-                          ],
                           const SizedBox(height: 8),
                           if (answerText != null &&
                               answerText.toString().isNotEmpty)
@@ -426,50 +440,29 @@ class _AIQuizPageState extends State<AIQuizPage> {
     );
   }
 
-  Widget _cognitiveLevelField() {
+  Widget _questionTypeField() {
     return DropdownButtonFormField<String>(
-      value: cognitiveLevel,
+      value: questionType,
       decoration: const InputDecoration(
-        labelText: 'Cognitive level',
-        prefixIcon: Icon(Icons.psychology_alt_rounded),
+        labelText: 'Question type',
+        prefixIcon: Icon(Icons.format_list_bulleted_rounded),
       ),
       items: const [
         DropdownMenuItem(
-          value: 'Balanced',
-          child: Text('Balanced (LOS & HOS)'),
-        ),
+            value: 'Multiple Choice', child: Text('Multiple Choice')),
+        DropdownMenuItem(value: 'True / False', child: Text('True / False')),
         DropdownMenuItem(
-          value: 'LOS',
-          child: Text('LOS — recall, understand, apply'),
-        ),
-        DropdownMenuItem(
-          value: 'HOS',
-          child: Text('HOS — analyze, evaluate, solve'),
-        ),
+            value: 'Identification', child: Text('Identification')),
+        DropdownMenuItem(value: 'Short Answer', child: Text('Short Answer')),
       ],
-      onChanged: (value) => setState(() => cognitiveLevel = value!),
-    );
-  }
-
-  Widget _cognitiveLevelBadge(String level) {
-    final isHigherOrder = level == 'HOS';
-    final color = isHigherOrder ? AppColors.accent : AppColors.primary;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        '$level · ${isHigherOrder ? 'Higher-order skill' : 'Lower-order skill'}',
-        style: TextStyle(color: color, fontWeight: FontWeight.w600),
-      ),
+      onChanged: (value) => setState(() => questionType = value!),
     );
   }
 
   Future<void> _generateObjective() async {
     if (topicController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a quiz topic first.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Enter a quiz topic first.')));
       return;
     }
     setState(() => generatingObjective = true);
@@ -481,7 +474,9 @@ class _AIQuizPageState extends State<AIQuizPage> {
       );
       if (mounted) objectiveController.text = objective;
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) setState(() => generatingObjective = false);
     }

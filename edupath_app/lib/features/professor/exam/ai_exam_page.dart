@@ -76,12 +76,12 @@ class _AIExamPageState extends State<AIExamPage> {
     }
 
     if (!mounted) return;
-    final reviewed = await Navigator.push<bool>(
+    final reviewed = await Navigator.push<String>(
       context,
       MaterialPageRoute(builder: (_) => ExamReviewPage(exam: normalized)),
     );
-    if (reviewed != true || !mounted) return;
-    setState(() => exam = normalized);
+    if (reviewed == null || reviewed.isEmpty || !mounted) return;
+    setState(() => exam = reviewed);
     final setup = await Navigator.push<AssessmentSetup>(
       context,
       MaterialPageRoute(
@@ -149,7 +149,7 @@ class _AIExamPageState extends State<AIExamPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AI Examination Generator'),
+        title: const Text('Generator Exam'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -185,7 +185,7 @@ class _AIExamPageState extends State<AIExamPage> {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'Create an AI exam',
+                      'Create an exam',
                       style: theme.textTheme.titleLarge?.copyWith(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

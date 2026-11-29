@@ -24,6 +24,7 @@ class _QuizResultsPageState extends State<QuizResultsPage> {
   int totalAttempts = 0;
 
   List<Map<String, dynamic>> results = [];
+  List<Map<String, dynamic>> partAnalytics = [];
 
   bool loading = true;
 
@@ -35,6 +36,7 @@ class _QuizResultsPageState extends State<QuizResultsPage> {
 
   Future<void> loadResults() async {
     results = await service.getQuizResults(widget.quiz.id);
+    partAnalytics = await service.getPartAnalytics(widget.quiz.id);
 
     totalAttempts = results.length;
 
@@ -122,11 +124,7 @@ class _QuizResultsPageState extends State<QuizResultsPage> {
         ),
         body: loading
             ? const Center(child: CircularProgressIndicator())
-            : results.isEmpty
-                ? Center(
-                    child: Text('No submissions yet.', style: theme.textTheme.bodyLarge),
-                  )
-                : RefreshIndicator(
+            : RefreshIndicator(
                     onRefresh: loadResults,
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -149,6 +147,23 @@ class _QuizResultsPageState extends State<QuizResultsPage> {
 
                           const SizedBox(height: 18),
 
+                          Text(
+                            'Part & learning-objective analysis',
+                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Focus next lessons on areas below 60%. Scores of 75% or higher are strengths.',
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+                          ),
+                          const SizedBox(height: 12),
+                          if (partAnalytics.isEmpty)
+                            const Text('No item-level response data is available yet.')
+                          else
+                            ...partAnalytics.map((part) => _partAnalysisCard(part, theme)),
+
+                          const SizedBox(height: 18),
+
                           // Student results header
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -160,6 +175,12 @@ class _QuizResultsPageState extends State<QuizResultsPage> {
 
                           const SizedBox(height: 12),
 
+                          if (results.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Text('Showing sample analytics until students submit this assessment.'),
+                            )
+                          else
                           // Student list
                           ListView.separated(
                             shrinkWrap: true,
@@ -254,5 +275,75 @@ class _QuizResultsPageState extends State<QuizResultsPage> {
                     ),
                   ),
       );
+  }
+
+  Widget _partAnalysisCard(Map<String, dynamic> part, ThemeData theme) {
+    final rate = (part['correct_rate'] as num).toDouble();
+    final percent = (rate * 100).round();
+    final isFocus = rate < .60;
+    final isStrength = rate >= .75;
+    final color = isStrength
+        ? Colors.green
+        : isFocus
+            ? Colors.red
+            : Colors.orange;
+    final label = isStrength
+        ? 'Strength'
+        : isFocus
+            ? 'Focus area'
+            : 'Developing';
+    final objective = part['learning_objective']?.toString() ?? '';
+    final isDemo = part['is_demo'] == true;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(part['part_name']?.toString() ?? 'Assessment part',
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                ),
+                Chip(
+                  label: Text(label),
+                  labelStyle: TextStyle(color: color, fontWeight: FontWeight.w700),
+                  backgroundColor: color.withOpacity(.10),
+                  side: BorderSide.none,
+                ),
+              ],
+            ),
+            if (objective.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(objective, style: theme.textTheme.bodySmall),
+            ],
+            if (isDemo) ...[
+              const SizedBox(height: 4),
+              Text('Sample data', style: theme.textTheme.labelSmall?.copyWith(color: theme.hintColor)),
+            ],
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: rate,
+                      minHeight: 9,
+                      backgroundColor: theme.dividerColor,
+                      valueColor: AlwaysStoppedAnimation<Color>(color),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text('$percent%', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

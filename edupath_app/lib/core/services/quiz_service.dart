@@ -220,6 +220,110 @@ class QuizService {
     return List<Map<String, dynamic>>.from(response);
   }
 
+  /// Correct-response rate for each saved assessment part/learning objective.
+  /// A rate below 60% is a focus area; 75% or above is a student strength.
+  Future<List<Map<String, dynamic>>> getPartAnalytics(String quizId) async {
+    final questionsResponse = await supabase
+        .from('quiz_questions')
+        .select('id, question, part_name, learning_objective')
+        .eq('quiz_id', quizId);
+    final questions = List<Map<String, dynamic>>.from(questionsResponse);
+    if (questions.isEmpty) return [];
+
+    final questionIds = questions.map((question) => question['id']).toList();
+    final answersResponse = await supabase
+        .from('quiz_answers')
+        .select('id, question_id, is_correct')
+        .inFilter('question_id', questionIds);
+    final correctAnswerIds = <String>{
+      for (final answer in answersResponse)
+        if (answer['is_correct'] == true) answer['id'] as String,
+    };
+
+    final attemptsResponse = await supabase
+        .from('quiz_attempts')
+        .select('id')
+        .eq('quiz_id', quizId);
+    final attemptIds = attemptsResponse.map((attempt) => attempt['id']).toList();
+    if (attemptIds.isEmpty) return _demoPartAnalytics();
+
+    final submittedResponse = await supabase
+        .from('quiz_attempt_answers')
+        .select('question_id, selected_answer_id')
+        .inFilter('attempt_id', attemptIds);
+    final submitted = List<Map<String, dynamic>>.from(submittedResponse);
+
+    final grouped = <String, Map<String, dynamic>>{};
+    for (final question in questions) {
+      final partName = question['part_name']?.toString() ?? 'Part 1';
+      final objective = question['learning_objective']?.toString() ?? '';
+      final key = '$partName\u0000$objective';
+      final entry = grouped.putIfAbsent(key, () => {
+            'part_name': partName,
+            'learning_objective': objective,
+            'questions': <String>{},
+            'correct': 0,
+            'responses': 0,
+          });
+      (entry['questions'] as Set<String>).add(question['id'] as String);
+    }
+
+    for (final response in submitted) {
+      final questionId = response['question_id'] as String?;
+      if (questionId == null) continue;
+      for (final entry in grouped.values) {
+        if ((entry['questions'] as Set<String>).contains(questionId)) {
+          entry['responses'] = (entry['responses'] as int) + 1;
+          if (correctAnswerIds.contains(response['selected_answer_id'])) {
+            entry['correct'] = (entry['correct'] as int) + 1;
+          }
+          break;
+        }
+      }
+    }
+
+    return grouped.values.map((entry) {
+      final totalPossible = (entry['questions'] as Set<String>).length * attemptIds.length;
+      final correct = entry['correct'] as int;
+      final rate = totalPossible == 0 ? 0.0 : correct / totalPossible;
+      return {
+        'part_name': entry['part_name'],
+        'learning_objective': entry['learning_objective'],
+        'correct_rate': rate,
+        'responses': entry['responses'],
+        'total_possible': totalPossible,
+      };
+    }).toList()
+      ..sort((a, b) => (a['correct_rate'] as double).compareTo(b['correct_rate'] as double));
+  }
+
+  List<Map<String, dynamic>> _demoPartAnalytics() => [
+        {
+          'part_name': 'Part 1 · Core concepts',
+          'learning_objective': 'Explain the fundamental concepts from the lesson.',
+          'correct_rate': .84,
+          'responses': 42,
+          'total_possible': 50,
+          'is_demo': true,
+        },
+        {
+          'part_name': 'Part 2 · Application',
+          'learning_objective': 'Apply the concepts to a short scenario.',
+          'correct_rate': .56,
+          'responses': 28,
+          'total_possible': 50,
+          'is_demo': true,
+        },
+        {
+          'part_name': 'Part 3 · Analysis',
+          'learning_objective': 'Analyze the best solution for a given case.',
+          'correct_rate': .68,
+          'responses': 34,
+          'total_possible': 50,
+          'is_demo': true,
+        },
+      ];
+
   Future<List<Map<String, dynamic>>> getStudentQuizHistory() async {
     final user = supabase.auth.currentUser!;
 

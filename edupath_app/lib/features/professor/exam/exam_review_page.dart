@@ -1,9 +1,28 @@
 import 'package:flutter/material.dart';
 
-class ExamReviewPage extends StatelessWidget {
+class ExamReviewPage extends StatefulWidget {
   const ExamReviewPage({super.key, required this.exam});
 
   final String exam;
+
+  @override
+  State<ExamReviewPage> createState() => _ExamReviewPageState();
+}
+
+class _ExamReviewPageState extends State<ExamReviewPage> {
+  late final TextEditingController _examController;
+
+  @override
+  void initState() {
+    super.initState();
+    _examController = TextEditingController(text: widget.exam);
+  }
+
+  @override
+  void dispose() {
+    _examController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +40,12 @@ class ExamReviewPage extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
-                child: SelectableText(exam, style: const TextStyle(height: 1.55)),
+              child: TextField(
+                controller: _examController,
+                maxLines: null,
+                decoration: const InputDecoration(border: OutlineInputBorder()),
+                style: const TextStyle(height: 1.55),
+              ),
               ),
             ),
             Padding(
@@ -29,7 +53,7 @@ class ExamReviewPage extends StatelessWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: () => Navigator.pop(context, true),
+                  onPressed: () => Navigator.pop(context, _examController.text.trim()),
                   icon: const Icon(Icons.arrow_forward_rounded),
                   label: const Text('Continue to setup'),
                 ),

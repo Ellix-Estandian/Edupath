@@ -6,7 +6,7 @@ def generate_quiz(
     course_id: str,
     topic: str,
     num_questions: int = 5,
-    cognitive_level: str = "Balanced",
+    question_type: str = "Multiple Choice",
     material_id: str | None = None,
     learning_objective: str | None = None,
 ):
@@ -30,11 +30,11 @@ You are Modsty AI.
 
 Using ONLY the learning materials below, generate exactly {num_questions} multiple-choice questions.
 
-Cognitive-level target: {cognitive_level}
-- LOS (Lower-Order Skills): use recall, comprehension, and direct application.
-- HOS (Higher-Order Skills): use realistic scenarios that require analysis, evaluation, or problem solving. Do not ask students merely to recall a fact.
-- Balanced: create an even mix of LOS and HOS questions (as close as possible when the total is odd).
-- Add a "cognitive_level" field to every question containing either "LOS" or "HOS", and ensure it matches the target above.
+Question type: {question_type}
+- Create every item using the requested question type.
+- For Multiple Choice, use four choices and an A–D answer key.
+- For True / False, choices must be True and False.
+- For Identification or Short Answer, provide the expected answer as the answer field and leave unused choices empty.
 
 Learning objective: {learning_objective or 'Assess the selected topic.'}
 
@@ -52,7 +52,6 @@ The JSON format must be:
       "D": "..."
     }},
     "answer": "A",
-    "cognitive_level": "LOS"
   }}
 ]
 

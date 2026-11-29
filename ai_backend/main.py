@@ -32,6 +32,9 @@ class SaveQuizRequest(BaseModel):
     duration_minutes: int
     available_from: str
     available_until: str
+    material_id: str = ""
+    learning_objective: str = ""
+    allow_chatbot: bool = False
 
 app = FastAPI(title="Modsty AI Backend")
 
@@ -184,7 +187,7 @@ def generate_quiz_endpoint(
     course_id: str,
     topic: str,
     num_questions: int = 5,
-    cognitive_level: str = "Balanced",
+    question_type: str = "Multiple Choice",
     material_id: str = "",
     learning_objective: str = "",
 ):
@@ -192,7 +195,7 @@ def generate_quiz_endpoint(
         course_id=course_id,
         topic=topic,
         num_questions=num_questions,
-        cognitive_level=cognitive_level,
+        question_type=question_type,
         material_id=material_id or None,
         learning_objective=learning_objective or None,
     )
@@ -220,6 +223,9 @@ def save_generated_quiz(request: SaveQuizRequest):
         request.duration_minutes,
         request.available_from,
         request.available_until,
+        request.material_id,
+        request.learning_objective,
+        request.allow_chatbot,
     )
 
     return {

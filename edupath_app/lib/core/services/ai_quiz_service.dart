@@ -13,16 +13,17 @@ class AIQuizService {
     required String courseId,
     required String topic,
     int numberOfQuestions = 5,
-    String cognitiveLevel = 'Balanced',
+    String questionType = 'Multiple Choice',
     String? materialId,
     String? learningObjective,
+    required bool allowChatbot,
   }) async {
     final uri = Uri.parse(
       "$baseUrl/generate-quiz?"
       "course_id=$courseId"
       "&topic=${Uri.encodeComponent(topic)}"
       "&num_questions=$numberOfQuestions"
-      "&cognitive_level=${Uri.encodeComponent(cognitiveLevel)}"
+      "&question_type=${Uri.encodeComponent(questionType)}"
       "&material_id=${Uri.encodeComponent(materialId ?? '')}"
       "&learning_objective=${Uri.encodeComponent(learningObjective ?? '')}",
     );
@@ -49,6 +50,9 @@ class AIQuizService {
     required int durationMinutes,
     required DateTime availableFrom,
     required DateTime availableUntil,
+    required bool allowChatbot,
+    String? materialId,
+    String? learningObjective,
   }) async {
     final uri = Uri.parse("$baseUrl/save-generated-quiz");
 
@@ -64,6 +68,9 @@ class AIQuizService {
         "duration_minutes": durationMinutes,
         "available_from": availableFrom.toUtc().toIso8601String(),
         "available_until": availableUntil.toUtc().toIso8601String(),
+        "material_id": materialId ?? '',
+        "learning_objective": learningObjective ?? '',
+        "allow_chatbot": allowChatbot,
       }),
     );
 

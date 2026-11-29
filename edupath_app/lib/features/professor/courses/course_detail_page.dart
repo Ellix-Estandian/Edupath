@@ -287,7 +287,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   ),
                   _actionCard(
                     Icons.auto_awesome_rounded,
-                    'AI Quiz',
+                    'Generator Quiz',
                     'Generate smart quizzes',
                     AppColors.accent,
                     () {
@@ -303,7 +303,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   ),
                   _actionCard(
                     Icons.description_rounded,
-                    'AI Exam',
+                    'Generator Exam',
                     'Build exam content',
                     AppColors.danger,
                     () {
