@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../models/course.dart';
+import 'course_student_detail_page.dart';
 
 class CourseStudentsPage extends StatefulWidget {
   const CourseStudentsPage({super.key, required this.course});
@@ -57,6 +58,8 @@ class _CourseStudentsPageState extends State<CourseStudentsPage> {
               leading: CircleAvatar(child: Text((name?.isNotEmpty == true ? name![0] : 'S').toUpperCase())),
               title: Text(name?.isNotEmpty == true ? name! : 'Student'),
               subtitle: Text(student['email']?.toString() ?? ''),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CourseStudentDetailPage(course: widget.course, student: student))),
             );
           },
         )),

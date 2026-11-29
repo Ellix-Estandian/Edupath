@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/services/quiz_service.dart';
 import '../../../models/course.dart';
 import '../../../models/quiz.dart';
-import 'create_quiz_page.dart';
+import 'manual_assessment_page.dart';
 import 'answer_key_page.dart';
 import 'edit_quiz_page.dart';
 import 'question_list_page.dart';
@@ -308,7 +308,7 @@ class _QuizListPageState extends State<QuizListPage> {
           final created = await Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => CreateQuizPage(course: widget.course),
+              builder: (_) => ManualAssessmentPage(course: widget.course),
             ),
           );
 
@@ -317,7 +317,7 @@ class _QuizListPageState extends State<QuizListPage> {
           }
         },
         icon: const Icon(Icons.add),
-        label: const Text('New Quiz'),
+        label: const Text('Add Assessment'),
       ),
     );
   }

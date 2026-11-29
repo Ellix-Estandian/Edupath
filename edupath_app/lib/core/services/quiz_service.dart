@@ -50,6 +50,47 @@ class QuizService {
     }
   }
 
+  Future<void> createManualAssessment({
+    required String courseId,
+    required String title,
+    required String assessmentType,
+    required List<Map<String, dynamic>> questions,
+    required int durationMinutes,
+    required DateTime availableFrom,
+    required DateTime availableUntil,
+    required bool allowChatbot,
+    required bool includeAnswerKey,
+  }) async {
+    final assessment = await supabase.from('quizzes').insert({
+      'course_id': courseId,
+      'title': title,
+      'description': 'Manually created $assessmentType',
+      'assessment_type': assessmentType,
+      'duration_minutes': durationMinutes,
+      'available_from': availableFrom.toUtc().toIso8601String(),
+      'available_until': availableUntil.toUtc().toIso8601String(),
+      'allow_chatbot': allowChatbot,
+      'include_answer_key': includeAnswerKey,
+    }).select().single();
+    final assessmentId = assessment['id'] as String;
+    for (final item in questions) {
+      final question = await supabase.from('quiz_questions').insert({
+        'quiz_id': assessmentId,
+        'question': item['question'],
+        'part_name': item['part_name'] ?? 'Part 1',
+      }).select().single();
+      final choices = Map<String, String>.from(item['choices'] as Map);
+      for (final entry in choices.entries) {
+        if (entry.value.trim().isEmpty) continue;
+        await supabase.from('quiz_answers').insert({
+          'question_id': question['id'],
+          'answer': entry.value.trim(),
+          'is_correct': entry.key == item['answer'],
+        });
+      }
+    }
+  }
+
   Future<void> updateQuiz({
     required String id,
     required String title,
