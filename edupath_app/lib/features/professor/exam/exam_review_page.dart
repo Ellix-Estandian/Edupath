@@ -38,14 +38,17 @@ class _ExamReviewPageState extends State<ExamReviewPage> {
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
+              child: Padding(
                 padding: const EdgeInsets.all(20),
-              child: TextField(
+                child: TextField(
                 controller: _examController,
+                expands: true,
                 maxLines: null,
+                minLines: null,
+                textAlignVertical: TextAlignVertical.top,
                 decoration: const InputDecoration(border: OutlineInputBorder()),
                 style: const TextStyle(height: 1.55),
-              ),
+                ),
               ),
             ),
             Padding(
