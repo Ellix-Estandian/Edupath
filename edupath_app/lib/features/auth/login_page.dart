@@ -41,6 +41,10 @@ class _LoginPageState extends State<LoginPage> {
       );
       return;
     }
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      _showError('Enter a valid email address.');
+      return;
+    }
 
     setState(() => loading = true);
 
@@ -71,18 +75,30 @@ class _LoginPageState extends State<LoginPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.danger,
-          content: Text(e.toString().replaceAll('Exception: ', '')),
-        ),
-      );
+      _showError(_friendlyLoginError(e));
     }
 
     if (mounted) {
       setState(() => loading = false);
     }
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AppColors.danger,
+      content: Text(message),
+    ));
+  }
+
+  String _friendlyLoginError(Object error) {
+    final message = error.toString().toLowerCase();
+    if (message.contains('invalid login credentials') || message.contains('invalid_credentials')) {
+      return 'Incorrect email or password. Please try again.';
+    }
+    if (message.contains('email not confirmed')) return 'Please confirm your email before signing in.';
+    if (message.contains('network') || message.contains('socket')) return 'Unable to connect. Check your internet connection and try again.';
+    return 'Unable to sign in right now. Please try again.';
   }
 
   @override
@@ -107,7 +123,7 @@ class _LoginPageState extends State<LoginPage> {
                     final isWide = constraints.maxWidth >= 760;
                     final hero = const Center(
                       child: Text(
-                        'CourseMind',
+                        'Modsty',
                         style: TextStyle(
                           fontSize: 48,
                           fontWeight: FontWeight.bold,

@@ -56,11 +56,19 @@ class _RegisterPageState extends State<RegisterPage> {
         }
       }
     } catch (e) {
+      final message = e.toString().toLowerCase();
+      final friendlyMessage = message.contains('already registered') || message.contains('user already')
+          ? 'This email is already registered. Try signing in instead.'
+          : message.contains('password')
+              ? 'Use a stronger password with at least 6 characters.'
+              : message.contains('network') || message.contains('socket')
+                  ? 'Unable to connect. Check your internet connection and try again.'
+                  : 'Unable to create your account. Please check your details and try again.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppColors.danger,
-          content: Text(e.toString().replaceAll('Exception: ', '')),
+          content: Text(friendlyMessage),
         ),
       );
     }

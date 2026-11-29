@@ -121,4 +121,18 @@ class ProfileService {
       average: average,
     );
   }
+
+  Future<ProfileStats> getStudentStats() async {
+    final user = supabase.auth.currentUser!;
+    final enrollments = await supabase.from('enrollments').select('course_id').eq('student_id', user.id);
+    final attempts = await supabase.from('quiz_attempts').select('score,total_items').eq('student_id', user.id);
+    final average = attempts.isEmpty
+        ? 0.0
+        : attempts.fold<double>(0, (sum, attempt) {
+            final total = (attempt['total_items'] as num?)?.toDouble() ?? 0;
+            final score = (attempt['score'] as num?)?.toDouble() ?? 0;
+            return sum + (total == 0 ? 0 : score / total * 100);
+          }) / attempts.length;
+    return ProfileStats(courses: enrollments.length, quizzes: attempts.length, materials: 0, average: average);
+  }
 }

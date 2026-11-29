@@ -49,6 +49,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
             SliverAppBar(
               expandedHeight: 110,
               pinned: true,
+              leading: Navigator.canPop(context)
+                  ? const BackButton(color: Colors.white)
+                  : null,
               backgroundColor: Colors.transparent,
               elevation: 0,
               flexibleSpace: FlexibleSpaceBar(

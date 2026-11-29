@@ -33,7 +33,9 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> loadProfile() async {
     profile = await service.getProfile();
-    stats = await service.getProfessorStats();
+    stats = profile!.role == 'professor'
+        ? await service.getProfessorStats()
+        : await service.getStudentStats();
     final user = Supabase.instance.client.auth.currentUser;
     if (user != null) {
       final data = await Supabase.instance.client
@@ -56,7 +58,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> saveProfile() async {
-    if (nameController.text.trim().isEmpty) return;
+    if (nameController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Full name is required.')));
+      return;
+    }
 
     setState(() {
       loading = true;
@@ -223,6 +228,8 @@ class _ProfilePageState extends State<ProfilePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("My Profile"),
+        leading: Navigator.canPop(context) ? const BackButton() : null,
+        actions: [IconButton(tooltip: 'Refresh profile', icon: const Icon(Icons.refresh_rounded), onPressed: loading ? null : loadProfile)],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -341,7 +348,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: ProfileStatCard(
                     icon: Icons.quiz,
                     value: "${stats?.quizzes ?? 0}",
-                    label: "Quizzes",
+                        label: profile!.role == 'professor' ? "Assessments" : "Attempts",
                     color: Colors.green,
                   ),
                 ),
@@ -363,7 +370,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: ProfileStatCard(
                     icon: Icons.folder,
                     value: "${stats?.materials ?? 0}",
-                    label: "Materials",
+                    label: profile!.role == 'professor' ? "Materials" : "Resources",
                     color: Colors.purple,
                   ),
                 ),
@@ -385,6 +392,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: nameController,
+                      textCapitalization: TextCapitalization.words,
                       decoration: const InputDecoration(
                         labelText: "Full Name",
                         prefixIcon: Icon(Icons.person),
