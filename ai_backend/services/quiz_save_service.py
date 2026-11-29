@@ -11,6 +11,7 @@ def save_quiz(
     material_id: str = "",
     learning_objective: str = "",
     allow_chatbot: bool = False,
+    include_answer_key: bool = True,
 ):
     # Create quiz
     quiz = (
@@ -22,6 +23,7 @@ def save_quiz(
             "available_from": available_from,
             "available_until": available_until,
             "allow_chatbot": allow_chatbot,
+            "include_answer_key": include_answer_key,
         })
         .execute()
     )

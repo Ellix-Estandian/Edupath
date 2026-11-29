@@ -4,6 +4,7 @@ class LearningMaterial {
   final String fileName;
   final String filePath;
   final String fileType;
+  final String description;
 
   LearningMaterial({
     required this.id,
@@ -11,6 +12,7 @@ class LearningMaterial {
     required this.fileName,
     required this.filePath,
     required this.fileType,
+    this.description = '',
   });
 
   factory LearningMaterial.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class LearningMaterial {
       fileName: json["file_name"] as String,
       filePath: json["file_path"] as String,
       fileType: json["file_type"] as String,
+      description: json['description'] as String? ?? '',
     );
   }
 }

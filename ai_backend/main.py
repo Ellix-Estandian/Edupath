@@ -36,6 +36,7 @@ class SaveQuizRequest(BaseModel):
     material_id: str = ""
     learning_objective: str = ""
     allow_chatbot: bool = False
+    include_answer_key: bool = True
 
 app = FastAPI(title="Modsty AI Backend")
 
@@ -245,6 +246,7 @@ def save_generated_quiz(request: SaveQuizRequest):
         request.material_id,
         request.learning_objective,
         request.allow_chatbot,
+        request.include_answer_key,
     )
 
     return {

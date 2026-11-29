@@ -50,6 +50,7 @@ class AIQuizService {
     required DateTime availableFrom,
     required DateTime availableUntil,
     required bool allowChatbot,
+    required bool includeAnswerKey,
     String? materialId,
     String? learningObjective,
   }) async {
@@ -70,6 +71,7 @@ class AIQuizService {
         "material_id": materialId ?? '',
         "learning_objective": learningObjective ?? '',
         "allow_chatbot": allowChatbot,
+        "include_answer_key": includeAnswerKey,
       }),
     );
 

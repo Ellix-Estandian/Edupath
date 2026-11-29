@@ -20,6 +20,7 @@ extension LearningMaterialServiceAddMaterial on LearningMaterialService {
     required String fileName,
     required String filePath,
     required String fileType,
+    String description = '',
   }) async {
     final response = await Supabase.instance.client
         .from('learning_materials')
@@ -28,6 +29,7 @@ extension LearningMaterialServiceAddMaterial on LearningMaterialService {
           'file_name': fileName,
           'file_path': filePath,
           'file_type': fileType,
+          'description': description,
         })
         .select()
         .single();
@@ -40,12 +42,14 @@ extension LearningMaterialServiceAddMaterial on LearningMaterialService {
     required String fileName,
     required String filePath,
     required String fileType,
+    String description = '',
   }) {
     return createMaterial(
       courseId: courseId,
       fileName: fileName,
       filePath: filePath,
       fileType: fileType,
+      description: description,
     );
   }
 }
@@ -103,14 +107,20 @@ class _LearningMaterialsPageState extends State<LearningMaterialsPage> {
 
       if (result == null) return;
 
+      final details = await _editMaterialDetails(
+        initialName: result.files.single.name,
+      );
+      if (details == null) return;
+
       final file = File(result.files.single.path!);
       final uploadedPath = await storageService.uploadMaterial(file);
 
       final material = await service.addMaterial(
         courseId: widget.course.id,
-        fileName: result.files.single.name,
+        fileName: details.name,
         filePath: uploadedPath,
         fileType: result.files.single.extension ?? '',
+        description: details.description,
       );
 
       // Optimistically update UI with the newly created material so it shows immediately
@@ -141,7 +151,7 @@ class _LearningMaterialsPageState extends State<LearningMaterialsPage> {
           userId: enrollment['student_id'],
           title: 'New Learning Material',
           message:
-              '${result.files.single.name} has been uploaded to ${widget.course.title}.',
+              '${details.name} has been uploaded to ${widget.course.title}.',
         );
       }
 
@@ -169,6 +179,11 @@ class _LearningMaterialsPageState extends State<LearningMaterialsPage> {
     );
 
     if (result == null) return;
+    final details = await _editMaterialDetails(
+      initialName: result.files.single.name,
+      initialDescription: material.description,
+    );
+    if (details == null) return;
 
     final file = File(result.files.single.path!);
     final newPath = await storageService.uploadMaterial(file);
@@ -177,12 +192,41 @@ class _LearningMaterialsPageState extends State<LearningMaterialsPage> {
 
     await service.updateMaterial(
       id: material.id,
-      fileName: result.files.single.name,
+      fileName: details.name,
       filePath: newPath,
       fileType: result.files.single.extension ?? '',
+      description: details.description,
     );
 
     await loadMaterials();
+  }
+
+  Future<_MaterialDetails?> _editMaterialDetails({
+    required String initialName,
+    String initialDescription = '',
+  }) async {
+    final name = TextEditingController(text: initialName);
+    final description = TextEditingController(text: initialDescription);
+    final value = await showDialog<_MaterialDetails>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Material details'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: name, decoration: const InputDecoration(labelText: 'Material name')),
+          const SizedBox(height: 12),
+          TextField(controller: description, maxLines: 3, decoration: const InputDecoration(labelText: 'What is this material about?', hintText: 'Brief lesson description')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          ElevatedButton(onPressed: () {
+            if (name.text.trim().isNotEmpty) Navigator.pop(context, _MaterialDetails(name.text.trim(), description.text.trim()));
+          }, child: const Text('Continue')),
+        ],
+      ),
+    );
+    name.dispose();
+    description.dispose();
+    return value;
   }
 
   @override
@@ -423,6 +467,10 @@ class _LearningMaterialsPageState extends State<LearningMaterialsPage> {
                                                   color:
                                                       AppColors.textSecondary),
                                             ),
+                                            if (material.description.isNotEmpty) ...[
+                                              const SizedBox(height: 3),
+                                              Text(material.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textSecondary)),
+                                            ],
                                           ],
                                         ),
                                       ),
@@ -475,4 +523,10 @@ class _LearningMaterialsPageState extends State<LearningMaterialsPage> {
     searchController.dispose();
     super.dispose();
   }
+}
+
+class _MaterialDetails {
+  const _MaterialDetails(this.name, this.description);
+  final String name;
+  final String description;
 }

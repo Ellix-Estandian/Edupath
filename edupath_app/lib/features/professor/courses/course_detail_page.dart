@@ -7,6 +7,7 @@ import '../../../core/services/course_service.dart';
 import 'edit_course_page.dart';
 import '../exam/ai_exam_page.dart';
 import 'professor_course_chat_page.dart';
+import 'course_students_page.dart';
 import '../learning_materials/learning_materials_page.dart';
 import '../quiz/ai_quiz_page.dart';
 import '../quiz/quiz_list_page.dart';
@@ -269,6 +270,13 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                         ),
                       );
                     },
+                  ),
+                  _actionCard(
+                    Icons.people_alt_rounded,
+                    'Students',
+                    'View enrolled students',
+                    AppColors.secondary,
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) => CourseStudentsPage(course: widget.course))),
                   ),
                   _actionCard(
                     Icons.quiz_rounded,

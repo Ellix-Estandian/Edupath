@@ -7,6 +7,7 @@ class AssessmentSetup {
     required this.startsAt,
     required this.endsAt,
     required this.allowChatbot,
+    required this.includeAnswerKey,
   });
 
   final String title;
@@ -14,6 +15,7 @@ class AssessmentSetup {
   final DateTime startsAt;
   final DateTime endsAt;
   final bool allowChatbot;
+  final bool includeAnswerKey;
 }
 
 class AssessmentSetupPage extends StatefulWidget {
@@ -36,6 +38,7 @@ class _AssessmentSetupPageState extends State<AssessmentSetupPage> {
   late DateTime _startsAt;
   late DateTime _endsAt;
   bool _allowChatbot = false;
+  bool _includeAnswerKey = true;
 
   @override
   void initState() {
@@ -89,6 +92,7 @@ class _AssessmentSetupPageState extends State<AssessmentSetupPage> {
         startsAt: _startsAt,
         endsAt: _endsAt,
         allowChatbot: _allowChatbot,
+        includeAnswerKey: _includeAnswerKey,
       ),
     );
   }
@@ -133,6 +137,14 @@ class _AssessmentSetupPageState extends State<AssessmentSetupPage> {
                 subtitle: const Text('Let students use the in-app chatbot during this assessment.'),
                 value: _allowChatbot,
                 onChanged: (value) => setState(() => _allowChatbot = value),
+              ),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.key_outlined),
+                title: const Text('Include answer key'),
+                subtitle: const Text('Make the answer key available to the professor after posting.'),
+                value: _includeAnswerKey,
+                onChanged: (value) => setState(() => _includeAnswerKey = value),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,

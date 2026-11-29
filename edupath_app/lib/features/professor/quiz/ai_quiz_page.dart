@@ -150,6 +150,7 @@ class _AIQuizPageState extends State<AIQuizPage> {
         materialId: materialId,
         learningObjective: objectiveController.text.trim(),
         allowChatbot: setup.allowChatbot,
+        includeAnswerKey: setup.includeAnswerKey,
       );
 
       if (!mounted) return;

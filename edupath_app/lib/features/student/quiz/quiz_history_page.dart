@@ -37,7 +37,7 @@ class _QuizHistoryPageState extends State<QuizHistoryPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Quiz History'),
+        title: const Text('Quiz and Exam History'),
         elevation: 0,
         backgroundColor: theme.scaffoldBackgroundColor,
         foregroundColor: theme.colorScheme.onBackground,
@@ -84,7 +84,7 @@ class _QuizHistoryPageState extends State<QuizHistoryPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('Quiz History', style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                                  Text('Quiz and Exam History', style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
                                   const SizedBox(height: 6),
                                   Text('See how your practice is improving over time.', style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70)),
                                 ],
@@ -112,9 +112,9 @@ class _QuizHistoryPageState extends State<QuizHistoryPage> {
                                 children: [
                                   Icon(Icons.quiz_outlined, size: 56, color: theme.colorScheme.primary),
                                   const SizedBox(height: 12),
-                                  Text('No quiz attempts yet', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                                  Text('No assessment attempts yet', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                                   const SizedBox(height: 8),
-                                  Text('Your completed quizzes will appear here.', style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
+                                  Text('Your completed quizzes and exams will appear here.', style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
                                 ],
                               ),
                             ),

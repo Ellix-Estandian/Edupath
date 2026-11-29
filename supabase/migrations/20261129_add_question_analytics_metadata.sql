@@ -7,5 +7,8 @@ alter table public.quiz_questions
 alter table public.quizzes
   add column if not exists allow_chatbot boolean not null default false;
 
+alter table public.quizzes
+  add column if not exists include_answer_key boolean not null default true;
+
 create index if not exists quiz_attempt_answers_question_id_idx
   on public.quiz_attempt_answers(question_id);

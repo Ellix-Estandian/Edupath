@@ -221,9 +221,9 @@ class _StudentDashboardState extends State<StudentDashboard> {
                                   ),
                                   _ActionTile(
                                     icon: Icons.history_rounded,
-                                    title: 'Quiz History',
+                                    title: 'Quiz and Exam History',
                                     subtitle:
-                                        'Review attempts and see how your scores move.',
+                                        'Review quiz and exam attempts and see your scores move.',
                                     color: AppColors.accent,
                                     onTap: () {
                                       Navigator.push(

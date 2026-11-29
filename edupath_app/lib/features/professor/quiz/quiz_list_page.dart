@@ -4,6 +4,7 @@ import '../../../core/services/quiz_service.dart';
 import '../../../models/course.dart';
 import '../../../models/quiz.dart';
 import 'create_quiz_page.dart';
+import 'answer_key_page.dart';
 import 'edit_quiz_page.dart';
 import 'question_list_page.dart';
 import 'quiz_results_page.dart';
@@ -244,8 +245,19 @@ class _QuizListPageState extends State<QuizListPage> {
                                         ),
                                       );
                                     },
-                                    trailing: PopupMenuButton<String>(
-                                      onSelected: (value) async {
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          tooltip: 'Answer key',
+                                          icon: const Icon(Icons.key_rounded),
+                                          onPressed: () => Navigator.push(
+                                            context,
+                                            MaterialPageRoute(builder: (_) => AnswerKeyPage(assessment: quiz)),
+                                          ),
+                                        ),
+                                        PopupMenuButton<String>(
+                                          onSelected: (value) async {
                                         if (value == 'edit') {
                                           final updated = await Navigator.push(
                                             context,
@@ -266,8 +278,8 @@ class _QuizListPageState extends State<QuizListPage> {
                                         } else if (value == 'delete') {
                                           confirmDelete(quiz);
                                         }
-                                      },
-                                      itemBuilder: (context) => const [
+                                          },
+                                          itemBuilder: (context) => const [
                                         PopupMenuItem(
                                             value: 'edit', child: Text('Edit')),
                                         PopupMenuItem(
@@ -276,6 +288,8 @@ class _QuizListPageState extends State<QuizListPage> {
                                         PopupMenuItem(
                                             value: 'delete',
                                             child: Text('Delete')),
+                                          ],
+                                        ),
                                       ],
                                     ),
                                   ),

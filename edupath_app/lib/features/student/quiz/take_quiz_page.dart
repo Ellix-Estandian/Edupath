@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/services/quiz_service.dart';
+import '../../../core/services/secure_assessment_service.dart';
 import '../../../models/quiz.dart';
 import '../../../models/quiz_answer.dart';
 import '../../../models/quiz_question.dart';
@@ -39,6 +40,7 @@ class _TakeQuizPageState extends State<TakeQuizPage> {
   @override
   void initState() {
     super.initState();
+    SecureAssessmentService.enable();
     if (widget.quiz.durationMinutes != null) {
       _deadline = DateTime.now().add(Duration(minutes: widget.quiz.durationMinutes!));
       _remaining = _deadline.difference(DateTime.now());
@@ -58,6 +60,7 @@ class _TakeQuizPageState extends State<TakeQuizPage> {
   @override
   void dispose() {
     _timer?.cancel();
+    SecureAssessmentService.disable();
     super.dispose();
   }
 
@@ -159,7 +162,8 @@ class _TakeQuizPageState extends State<TakeQuizPage> {
         title: Text(widget.quiz.title),
         centerTitle: true,
       ),
-      body: Column(
+      body: SelectionContainer.disabled(
+        child: Column(
         children: [
           // Hero header with progress
           Container(
@@ -392,6 +396,7 @@ class _TakeQuizPageState extends State<TakeQuizPage> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
