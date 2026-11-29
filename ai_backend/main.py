@@ -20,6 +20,7 @@ from services.quiz_save_service import save_quiz
 from services.exam_ai_service import generate_exam
 from services.exam_export_service import export_exam_to_docx
 from services.exam_pdf_service import export_exam_to_pdf
+from services.supabase_service import supabase
 
 class IndexRequest(BaseModel):
     material_id: str
@@ -130,6 +131,24 @@ def rag(question: str, course_id: str):
     return {
         "answer": ask_rag(question, course_id)
     }
+
+
+@app.get("/professor-course-chat")
+def professor_course_chat(question: str, course_id: str):
+    quizzes = supabase.table("quizzes").select("id,title").eq("course_id", course_id).execute().data
+    summaries = []
+    for quiz in quizzes:
+        attempts = supabase.table("quiz_attempts").select("score,total_items").eq("quiz_id", quiz["id"]).execute().data
+        if attempts:
+            average = sum((item["score"] / item["total_items"] * 100) for item in attempts if item["total_items"]) / len(attempts)
+            summaries.append(f'{quiz["title"]}: {average:.0f}% average across {len(attempts)} submissions')
+    analytics_context = "\n".join(summaries) or "No student submissions yet; use the demo analytics available in the app."
+    answer = ask_rag(
+        "You are advising the professor for this course. Use this assessment context when relevant: "
+        f"{analytics_context}\nProfessor question: {question}",
+        course_id,
+    )
+    return {"answer": answer}
 
 @app.post("/index-material")
 def index_material(request: IndexRequest):

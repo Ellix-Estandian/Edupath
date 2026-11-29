@@ -223,12 +223,13 @@ class QuizService {
   /// Correct-response rate for each saved assessment part/learning objective.
   /// A rate below 60% is a focus area; 75% or above is a student strength.
   Future<List<Map<String, dynamic>>> getPartAnalytics(String quizId) async {
+    if (quizId.startsWith('demo-')) return _demoPartAnalytics();
     final questionsResponse = await supabase
         .from('quiz_questions')
         .select('id, question, part_name, learning_objective')
         .eq('quiz_id', quizId);
     final questions = List<Map<String, dynamic>>.from(questionsResponse);
-    if (questions.isEmpty) return [];
+    if (questions.isEmpty) return _demoPartAnalytics();
 
     final questionIds = questions.map((question) => question['id']).toList();
     final answersResponse = await supabase

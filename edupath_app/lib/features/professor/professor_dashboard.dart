@@ -184,7 +184,7 @@ class _ProfessorDashboardState extends State<ProfessorDashboard> {
                                     color: AppColors.secondary,
                                   ),
                                   StatCard(
-                                    title: 'Quizzes',
+                                    title: 'Quizzes and Exams',
                                     value: '${stats['quizzes']}',
                                     icon: Icons.quiz_rounded,
                                     color: AppColors.accent,

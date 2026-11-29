@@ -104,7 +104,7 @@ class StudentCourseDetailPage extends StatelessWidget {
                   ),
                   _ActionCard(
                     icon: Icons.quiz_rounded,
-                    title: 'Quizzes',
+                    title: 'Quizzes and Exams',
                     subtitle: 'Take or review quizzes',
                     onTap: () {
                       Navigator.push(

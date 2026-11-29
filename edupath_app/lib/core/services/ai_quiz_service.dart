@@ -16,7 +16,6 @@ class AIQuizService {
     String questionType = 'Multiple Choice',
     String? materialId,
     String? learningObjective,
-    required bool allowChatbot,
   }) async {
     final uri = Uri.parse(
       "$baseUrl/generate-quiz?"

@@ -64,7 +64,6 @@ class _AIQuizPageState extends State<AIQuizPage> {
         questionType: questionType,
         materialId: materialId,
         learningObjective: objectiveController.text.trim(),
-        allowChatbot: false,
       );
 
       // Normalize result to a List of question maps
@@ -150,7 +149,7 @@ class _AIQuizPageState extends State<AIQuizPage> {
         availableUntil: setup.endsAt,
         materialId: materialId,
         learningObjective: objectiveController.text.trim(),
-        allowChatbot: false,
+        allowChatbot: setup.allowChatbot,
       );
 
       if (!mounted) return;

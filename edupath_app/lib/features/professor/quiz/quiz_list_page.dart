@@ -29,6 +29,7 @@ class _QuizListPageState extends State<QuizListPage> {
   bool loading = true;
 
   final searchController = TextEditingController();
+  String filter = 'All';
 
   @override
   void initState() {
@@ -40,7 +41,15 @@ class _QuizListPageState extends State<QuizListPage> {
     setState(() => loading = true);
 
     quizzes = await service.getQuizzes(widget.course.id);
-    filteredQuizzes = List.from(quizzes);
+    if (quizzes.isEmpty) {
+      final now = DateTime.now();
+      quizzes = [
+        Quiz(id: 'demo-quiz-1', courseId: widget.course.id, title: 'Demo Quiz: Core Concepts', description: 'Sample quiz for analytics and search.', createdAt: now),
+        Quiz(id: 'demo-exam-1', courseId: widget.course.id, title: 'Demo Midterm Examination', description: 'Sample posted examination.', createdAt: now, assessmentType: 'Exam'),
+        Quiz(id: 'demo-quiz-2', courseId: widget.course.id, title: 'Demo Quiz: Application', description: 'Sample application assessment.', createdAt: now),
+      ];
+    }
+    _applyFilters();
 
     if (!mounted) return;
 
@@ -53,11 +62,17 @@ class _QuizListPageState extends State<QuizListPage> {
   }
 
   void searchQuiz(String value) {
-    setState(() {
-      filteredQuizzes = quizzes.where((quiz) {
-        return quiz.title.toLowerCase().contains(value.toLowerCase());
-      }).toList();
-    });
+    setState(_applyFilters);
+  }
+
+  void _applyFilters() {
+    final query = searchController.text.trim().toLowerCase();
+    filteredQuizzes = quizzes.where((assessment) {
+      final matchesQuery = assessment.title.toLowerCase().contains(query);
+      final matchesType = filter == 'All' ||
+          (filter == 'Exams' ? assessment.isExam : !assessment.isExam);
+      return matchesQuery && matchesType;
+    }).toList();
   }
 
   Future<void> confirmDelete(Quiz quiz) async {
@@ -180,9 +195,25 @@ class _QuizListPageState extends State<QuizListPage> {
                               controller: searchController,
                               onChanged: searchQuiz,
                               decoration: const InputDecoration(
-                                hintText: 'Search quizzes...',
+                                hintText: 'Search quizzes and exams...',
                                 prefixIcon: Icon(Icons.search),
                               ),
+                            ),
+                          ),
+                        ),
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                            child: Wrap(
+                              spacing: 8,
+                              children: ['All', 'Quizzes', 'Exams'].map((value) => ChoiceChip(
+                                label: Text(value),
+                                selected: filter == value,
+                                onSelected: (_) => setState(() {
+                                  filter = value;
+                                  _applyFilters();
+                                }),
+                              )).toList(),
                             ),
                           ),
                         ),
@@ -197,11 +228,11 @@ class _QuizListPageState extends State<QuizListPage> {
                                   child: ListTile(
                                     contentPadding: const EdgeInsets.all(16),
                                     title: Text(quiz.title),
-                                    subtitle: Text(quiz.description),
+                                    subtitle: Text('${quiz.isExam ? 'Exam' : 'Quiz'} · ${quiz.description}'),
                                     leading: CircleAvatar(
                                       backgroundColor: theme.colorScheme.primary
                                           .withOpacity(0.12),
-                                      child: Icon(Icons.quiz_rounded,
+                                      child: Icon(quiz.isExam ? Icons.description_rounded : Icons.quiz_rounded,
                                           color: theme.colorScheme.primary),
                                     ),
                                     onTap: () {

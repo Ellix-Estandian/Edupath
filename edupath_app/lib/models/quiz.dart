@@ -7,6 +7,7 @@ class Quiz {
   final int? durationMinutes;
   final DateTime? availableFrom;
   final DateTime? availableUntil;
+  final String assessmentType;
 
   Quiz({
     required this.id,
@@ -17,6 +18,7 @@ class Quiz {
     this.durationMinutes,
     this.availableFrom,
     this.availableUntil,
+    this.assessmentType = 'Quiz',
   });
 
   factory Quiz.fromJson(Map<String, dynamic> json) {
@@ -29,6 +31,7 @@ class Quiz {
       durationMinutes: json['duration_minutes'] as int?,
       availableFrom: json['available_from'] == null ? null : DateTime.parse(json['available_from']),
       availableUntil: json['available_until'] == null ? null : DateTime.parse(json['available_until']),
+      assessmentType: json['assessment_type'] as String? ?? 'Quiz',
     );
   }
 
@@ -40,8 +43,11 @@ class Quiz {
       "duration_minutes": durationMinutes,
       "available_from": availableFrom?.toUtc().toIso8601String(),
       "available_until": availableUntil?.toUtc().toIso8601String(),
+      "assessment_type": assessmentType,
     };
   }
+
+  bool get isExam => assessmentType == 'Exam';
 
   bool get isAvailableNow {
     final now = DateTime.now();

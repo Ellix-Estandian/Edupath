@@ -91,7 +91,7 @@ class _StudentQuizListPageState extends State<StudentQuizListPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Quizzes',
+                  'Quizzes and Exams',
                   style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),
