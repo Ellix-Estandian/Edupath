@@ -36,11 +36,21 @@ class _CreateAnswerPageState extends State<CreateAnswerPage> {
       loading = true;
     });
 
-    await service.createAnswer(
-      questionId: widget.question.id,
-      answer: answerController.text.trim(),
-      isCorrect: isCorrect,
-    );
+    try {
+      await service.createAnswer(
+        questionId: widget.question.id,
+        answer: answerController.text.trim(),
+        isCorrect: isCorrect,
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save the answer. Please try again.')),
+        );
+        setState(() => loading = false);
+      }
+      return;
+    }
 
     if (!mounted) return;
 

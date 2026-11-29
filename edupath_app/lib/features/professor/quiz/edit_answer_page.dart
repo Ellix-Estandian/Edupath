@@ -34,17 +34,32 @@ class _EditAnswerPageState extends State<EditAnswerPage> {
   }
 
   Future<void> updateAnswer() async {
-    if (answerController.text.trim().isEmpty) return;
+    if (answerController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter an answer before updating it.')),
+      );
+      return;
+    }
 
     setState(() {
       loading = true;
     });
 
-    await service.updateAnswer(
-      id: widget.answer.id,
-      answer: answerController.text.trim(),
-      isCorrect: isCorrect,
-    );
+    try {
+      await service.updateAnswer(
+        id: widget.answer.id,
+        answer: answerController.text.trim(),
+        isCorrect: isCorrect,
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not update the answer. Please try again.')),
+        );
+        setState(() => loading = false);
+      }
+      return;
+    }
 
     if (!mounted) return;
 

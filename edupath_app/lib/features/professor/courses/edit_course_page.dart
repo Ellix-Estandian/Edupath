@@ -35,6 +35,12 @@ class _EditCoursePageState extends State<EditCoursePage> {
   }
 
   Future<void> updateCourse() async {
+    if (_titleController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Course title is required.')),
+      );
+      return;
+    }
     setState(() => loading = true);
 
     try {
@@ -49,7 +55,7 @@ class _EditCoursePageState extends State<EditCoursePage> {
       Navigator.pop(context, true);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
+        const SnackBar(content: Text('Could not update the course. Please try again.')),
       );
     }
 

@@ -46,8 +46,8 @@ class _JoinCoursePageState extends State<JoinCoursePage> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString()),
+        const SnackBar(
+          content: Text('We could not join that course. Check the course code and try again.'),
         ),
       );
     }

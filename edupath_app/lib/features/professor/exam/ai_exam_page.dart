@@ -50,6 +50,18 @@ class _AIExamPageState extends State<AIExamPage> {
   }
 
   Future<void> generateExam() async {
+    if (_partPayload().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Add at least one exam part with one or more questions.')),
+      );
+      return;
+    }
+    if (parts.any((part) => part.objectiveController.text.trim().isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Add a learning objective for every exam part before generating.')),
+      );
+      return;
+    }
     setState(() => loading = true);
 
     try {

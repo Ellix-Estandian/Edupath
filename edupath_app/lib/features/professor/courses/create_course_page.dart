@@ -39,7 +39,7 @@ class _CreateCoursePageState extends State<CreateCoursePage> {
       Navigator.pop(context);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
+        const SnackBar(content: Text('Could not create the course. Please try again.')),
       );
     }
 

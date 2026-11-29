@@ -333,7 +333,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 ],
               ),
             ),
-            Row(
+            if (profile!.role != 'professor') Row(
               children: [
                 Expanded(
                   child: ProfileStatCard(
@@ -354,8 +354,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Row(
+            if (profile!.role != 'professor') const SizedBox(height: 12),
+            if (profile!.role != 'professor') Row(
               children: [
                 Expanded(
                   child: ProfileStatCard(

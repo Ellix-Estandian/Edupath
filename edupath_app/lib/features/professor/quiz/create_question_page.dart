@@ -22,14 +22,29 @@ class _CreateQuestionPageState extends State<CreateQuestionPage> {
   bool loading = false;
 
   Future<void> saveQuestion() async {
-    if (controller.text.trim().isEmpty) return;
+    if (controller.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter the question before saving.')),
+      );
+      return;
+    }
 
     setState(() => loading = true);
 
-    await service.createQuestion(
-      quizId: widget.quiz.id,
-      question: controller.text.trim(),
-    );
+    try {
+      await service.createQuestion(
+        quizId: widget.quiz.id,
+        question: controller.text.trim(),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save the question. Please try again.')),
+        );
+        setState(() => loading = false);
+      }
+      return;
+    }
 
     if (!mounted) return;
 

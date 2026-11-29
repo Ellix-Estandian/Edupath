@@ -4,7 +4,6 @@ import '../../core/services/auth_service.dart';
 import '../../core/services/dashboard_service.dart';
 import '../../core/services/supabase_service.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/stat_card.dart';
 import '../auth/login_page.dart';
 import '../notifications/notification_page.dart';
 import 'courses/courses_page.dart';
@@ -156,51 +155,6 @@ class _ProfessorDashboardState extends State<ProfessorDashboard> {
                   onRefresh: loadStats,
                   child: CustomScrollView(
                     slivers: [
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-                        sliver: SliverLayoutBuilder(
-                          builder: (context, constraints) {
-                            final isWide = constraints.crossAxisExtent >= 720;
-                            return SliverGrid(
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: isWide ? 4 : 2,
-                                crossAxisSpacing: 14,
-                                mainAxisSpacing: 14,
-                                childAspectRatio: isWide ? 1.22 : 1.05,
-                              ),
-                              delegate: SliverChildListDelegate(
-                                [
-                                  StatCard(
-                                    title: 'Courses',
-                                    value: '${stats['courses']}',
-                                    icon: Icons.school_rounded,
-                                    color: AppColors.primary,
-                                  ),
-                                  StatCard(
-                                    title: 'Students',
-                                    value: '${stats['students']}',
-                                    icon: Icons.people_alt_rounded,
-                                    color: AppColors.secondary,
-                                  ),
-                                  StatCard(
-                                    title: 'Quizzes and Exams',
-                                    value: '${stats['quizzes']}',
-                                    icon: Icons.quiz_rounded,
-                                    color: AppColors.accent,
-                                  ),
-                                  StatCard(
-                                    title: 'Materials',
-                                    value: '${stats['materials']}',
-                                    icon: Icons.folder_rounded,
-                                    color: AppColors.success,
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      ),
                       SliverToBoxAdapter(
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),

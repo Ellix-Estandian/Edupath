@@ -53,7 +53,12 @@ class _AIQuizPageState extends State<AIQuizPage> {
   }
 
   Future<void> generate() async {
-    if (topicController.text.trim().isEmpty) return;
+    if (topicController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a quiz topic before generating questions.')),
+      );
+      return;
+    }
 
     setState(() => loading = true);
 
@@ -120,7 +125,12 @@ class _AIQuizPageState extends State<AIQuizPage> {
   }
 
   Future<void> saveQuiz() async {
-    if (questions.isEmpty) return;
+    if (questions.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Generate at least one question before setting up the quiz.')),
+      );
+      return;
+    }
 
     final reviewedQuestions = await Navigator.push<List<Map<String, dynamic>>>(
       context,

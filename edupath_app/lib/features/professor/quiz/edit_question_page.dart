@@ -31,16 +31,31 @@ class _EditQuestionPageState extends State<EditQuestionPage> {
   }
 
   Future<void> updateQuestion() async {
-    if (controller.text.trim().isEmpty) return;
+    if (controller.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter the question before updating it.')),
+      );
+      return;
+    }
 
     setState(() {
       loading = true;
     });
 
-    await service.updateQuestion(
-      id: widget.question.id,
-      question: controller.text.trim(),
-    );
+    try {
+      await service.updateQuestion(
+        id: widget.question.id,
+        question: controller.text.trim(),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not update the question. Please try again.')),
+        );
+        setState(() => loading = false);
+      }
+      return;
+    }
 
     if (!mounted) return;
 
